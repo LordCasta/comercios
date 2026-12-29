@@ -90,6 +90,7 @@ h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:14px}
 .stepper span{min-width:20px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
 .wa-box{margin-top:12px;background:#eef7e8;border:1px solid #cce0c3;border-radius:14px;padding:13px 14px}
 .wa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:#1b6246}
+.wa-head span:last-child{white-space:nowrap;flex-shrink:0}
 .wa-msg{font-size:13.5px;line-height:1.45;color:#15362f;white-space:pre-line;margin-bottom:10px}
 .wa-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .wa-total{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand)}
@@ -165,7 +166,8 @@ footer .f-links{display:flex;gap:18px;flex-wrap:wrap}
   .profile img{width:170px;height:210px;aspect-ratio:auto;object-position:center 12%}
   .final-actions{width:100%}
   .final-actions .btn,.final-actions .copy-btn{width:100%}
-  .mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--brand);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(13,51,45,.22)}
+  .mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--brand);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(13,51,45,.22);transform:translateY(115%);transition:transform .22s ease;pointer-events:none}
+  .mobile-bar.show{transform:translateY(0);pointer-events:auto}
   .mobile-bar span{font-size:13px;line-height:1.25;font-weight:600;color:#d6ebe2}
   .mobile-bar .btn{padding:10px 16px;font-size:14px;min-height:40px;white-space:nowrap}
   footer{padding-bottom:84px}
@@ -287,7 +289,7 @@ footer .f-links{display:flex;gap:18px;flex-wrap:wrap}
             <li>Código QR listo para imprimir en local, mesas o empaques</li>
             <li>Ubicación, horarios y perfil de Google organizados</li>
           </ul>
-          <div class="hybrid-tag"><strong>Plan mensual opcional:</strong> desde $120.000/mes (alojamiento, respaldos y ajustes menores).</div>
+          <div class="hybrid-tag"><strong>Plan mensual opcional:</strong> desde $70.000/mes (alojamiento, respaldos y ajustes menores).</div>
           <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/573015302175?text=Hola%20Juan%20Pablo%2C%20me%20interesa%20el%20Plan%201%20(Cat%C3%A1logo%20%2B%20WhatsApp).">Cotizar catálogo ↗</a>
         </article>
 
@@ -507,7 +509,20 @@ $("copy-phone").addEventListener("click", async () => {
   }
 });
 
+const mobileBar = document.querySelector(".mobile-bar");
+const heroEl = document.querySelector(".hero");
+const contactEl = document.getElementById("contacto");
+function updateBar() {
+  if (!mobileBar || !heroEl || !contactEl) return;
+  const pastHero = heroEl.getBoundingClientRect().bottom < 90;
+  const nearContact = contactEl.getBoundingClientRect().top < window.innerHeight - 60;
+  mobileBar.classList.toggle("show", pastHero && !nearContact);
+}
+window.addEventListener("scroll", updateBar, { passive: true });
+window.addEventListener("resize", updateBar);
+
 render();
+updateBar();
 </script>
 </body>
 </html>
