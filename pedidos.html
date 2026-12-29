@@ -1,0 +1,31 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedido de equipo · Demo · Juan Pablo Castaño</title>
+<meta name="description" content="Demo interactiva para armar pedidos de uniformes con nombres, dorsales y tallas en un solo mensaje de WhatsApp.">
+<meta name="theme-color" content="#103934">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23103934'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='28' letter-spacing='-2' fill='%23cefa92'%3EJC%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2ed;color:#142e2b;font:16px system-ui}:focus-visible{outline:3px solid #237856;outline-offset:2px}main{max-width:800px;margin:auto;padding:24px 14px}header{background:#103934;color:white;border-radius:20px;padding:28px}small{letter-spacing:2px;color:#caf88a;font-weight:bold}h1{font-size:clamp(30px,6vw,50px);letter-spacing:-2px;margin:12px 0}section{background:white;padding:18px;border-radius:16px;margin:14px 0}input,button,select,textarea{font:inherit;border-radius:9px;border:1px solid #bccbc4;padding:10px;min-width:0;width:100%;color:inherit}button{background:#163f36;color:white;cursor:pointer;width:auto;border:none;font-weight:bold}button:hover{background:#276450}.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:8px}.row button{background:#eef2eb;color:#813124}label{display:block;margin-bottom:12px;font-weight:600}textarea{height:160px;margin:12px 0}#total{background:#cefa92;padding:12px;border-radius:10px;font-weight:bold}p{line-height:1.5}header p{margin-bottom:0}#msg{color:#91361b}
+@media(max-width:480px){section{padding:10px}.row{grid-template-columns:minmax(0,1fr) 54px 70px 35px}.row>*{padding:6px 2px;font-size:16px}} </style></head><body><main><a style="display:inline-block;color:inherit;margin-bottom:18px" href="index.html">← Volver al portafolio</a><header><small>DEMO / UNIFORMES DEPORTIVOS</small><h1>Arma el pedido de tu equipo</h1><p>Reúne nombres, dorsales y tallas en un solo mensaje para pedir una cotización.</p></header>
+<section><label>Equipo<input id="team" value="Deportivo Sur" maxlength="60"></label><label>Prenda<select id="kit"><option>Camiseta</option><option>Conjunto completo</option></select></label>
+<div class="row"><b>Nombre</b><b>N.º</b><b>Talla</b><span style="width:30px"></span></div><div id="rows"></div><button id="add">+ Jugador</button><p id="msg" role="alert"></p><div id="total"></div></section>
+<section><b>Solicitud de cotización</b><textarea readonly id="out" aria-label="Mensaje para el proveedor"></textarea><button id="copy">Copiar para WhatsApp</button> <span id="status" role="status"></span><p>Datos de ejemplo editables. La demo no guarda ni envía datos. El proveedor confirma precio, plazo y disponibilidad.</p></section><a style="color:inherit;font-weight:bold" target="_blank" rel="noopener noreferrer" href="https://wa.me/573015302175?text=Hola%20Juan%20Pablo%2C%20quiero%20personalizar%20el%20formulario">Personalizar para mi negocio · $750.000 COP ↗</a></main>
+<script>
+const el=id=>document.getElementById(id);
+function addRow(name='',num='',size='M'){
+const row=document.createElement('div');row.className='row';
+row.innerHTML='<input aria-label="Nombre" maxlength="28"><input aria-label="Dorsal" inputmode="numeric" maxlength="2"><select aria-label="Talla">'+['XS','S','M','L','XL','XXL'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-label="Quitar jugador">×</button>';
+const [a,b,c,d]=row.children;a.value=name;b.value=num;c.value=size;d.onclick=()=>{row.remove();update()};el('rows').append(row);update()}
+function update(){
+let numbers=new Set(),counts={},lines=[],error='';
+for(let row of el('rows').children){
+let [a,b,c]=Array.from(row.children,x=>x.value.trim());
+if(!a||!/^\d{1,2}$/.test(b))error='Completa los nombres y dorsales del 0 al 99.';
+else if(numbers.has(+b))error='Revisa el dorsal repetido '+b+'.';
+numbers.add(+b);counts[c]=(counts[c]||0)+1;lines.push(a+' #'+b+' · '+c)}
+if(!lines.length||!el('team').value.trim())error='Ingresa el equipo y al menos un jugador.';
+const total=lines.length+' prendas o conjuntos · '+Object.entries(counts).map(([s,n])=>s+' × '+n).join(' / ');
+el('total').textContent=total;el('msg').textContent=error;el('status').textContent='';el('copy').disabled=!!error;
+el('out').value=error?'':['Hola, quisiera cotizar para '+el('team').value.trim(),el('kit').value,total,...lines,'¿Me confirman precio y fecha de entrega?'].join('\n')}
+el('add').onclick=()=>addRow();document.oninput=update;
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('out').value);el('status').textContent='Copiado'}catch{el('out').select();el('status').textContent='Copia el texto seleccionado'}};
+addRow('Luna','10','S');addRow('Ríos','7','M');addRow('Cano','9','M');
+</script></body></html>
