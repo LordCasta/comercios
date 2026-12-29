@@ -1,31 +1,586 @@
-<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedido de equipo · Demo · Juan Pablo Castaño</title>
-<meta name="description" content="Demo interactiva para armar pedidos de uniformes con nombres, dorsales y tallas en un solo mensaje de WhatsApp.">
-<meta name="theme-color" content="#103934">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23103934'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='28' letter-spacing='-2' fill='%23cefa92'%3EJC%3C/text%3E%3C/svg%3E">
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Configurador de Uniformes · Demo Interactiva · Juan Pablo Castaño</title>
+<meta name="description" content="Demo interactiva para tiendas deportivas: arme el pedido de su equipo con vista previa de camiseta en vivo, control de dorsales repetidos y resumen automático por talla para WhatsApp.">
+<meta name="theme-color" content="#0d332d">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://lordcasta.github.io/comercios/pedidos.html">
+<meta property="og:title" content="Configurador de Uniformes por Equipo · Demo en vivo">
+<meta property="og:description" content="Personalice colores, nombres, dorsales y tallas con vista previa en vivo y reciba el pedido completo en un solo mensaje de WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d332d'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='28' letter-spacing='-2' fill='%23d4ff52'%3EJC%3C/text%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eff2ed;color:#142e2b;font:16px system-ui}:focus-visible{outline:3px solid #237856;outline-offset:2px}main{max-width:800px;margin:auto;padding:24px 14px}header{background:#103934;color:white;border-radius:20px;padding:28px}small{letter-spacing:2px;color:#caf88a;font-weight:bold}h1{font-size:clamp(30px,6vw,50px);letter-spacing:-2px;margin:12px 0}section{background:white;padding:18px;border-radius:16px;margin:14px 0}input,button,select,textarea{font:inherit;border-radius:9px;border:1px solid #bccbc4;padding:10px;min-width:0;width:100%;color:inherit}button{background:#163f36;color:white;cursor:pointer;width:auto;border:none;font-weight:bold}button:hover{background:#276450}.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:8px}.row button{background:#eef2eb;color:#813124}label{display:block;margin-bottom:12px;font-weight:600}textarea{height:160px;margin:12px 0}#total{background:#cefa92;padding:12px;border-radius:10px;font-weight:bold}p{line-height:1.5}header p{margin-bottom:0}#msg{color:#91361b}
-@media(max-width:480px){section{padding:10px}.row{grid-template-columns:minmax(0,1fr) 54px 70px 35px}.row>*{padding:6px 2px;font-size:16px}} </style></head><body><main><a style="display:inline-block;color:inherit;margin-bottom:18px" href="index.html">← Volver al portafolio</a><header><small>DEMO / UNIFORMES DEPORTIVOS</small><h1>Arma el pedido de tu equipo</h1><p>Reúne nombres, dorsales y tallas en un solo mensaje para pedir una cotización.</p></header>
-<section><label>Equipo<input id="team" value="Deportivo Sur" maxlength="60"></label><label>Prenda<select id="kit"><option>Camiseta</option><option>Conjunto completo</option></select></label>
-<div class="row"><b>Nombre</b><b>N.º</b><b>Talla</b><span style="width:30px"></span></div><div id="rows"></div><button id="add">+ Jugador</button><p id="msg" role="alert"></p><div id="total"></div></section>
-<section><b>Solicitud de cotización</b><textarea readonly id="out" aria-label="Mensaje para el proveedor"></textarea><button id="copy">Copiar para WhatsApp</button> <span id="status" role="status"></span><p>Datos de ejemplo editables. La demo no guarda ni envía datos. El proveedor confirma precio, plazo y disponibilidad.</p></section><a style="color:inherit;font-weight:bold" target="_blank" rel="noopener noreferrer" href="https://wa.me/573015302175?text=Hola%20Juan%20Pablo%2C%20quiero%20personalizar%20el%20formulario">Personalizar para mi negocio · $750.000 COP ↗</a></main>
+:root{
+  --bg:#f4f6f1;
+  --surface:#ffffff;
+  --ink:#102a26;
+  --muted:#4c635e;
+  --line:#d5dfd6;
+  --brand:#0d332d;
+  --brand2:#195246;
+  --accent:#d4ff52;
+  --accent-h:#c2f536;
+  --err-bg:#fdeceb;
+  --err:#a32518;
+  --ok:#136342;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid #1b7a54;outline-offset:2px;border-radius:8px}
+h1,h2,h3,p{margin:0}
+.w{width:min(1160px,93%);margin-inline:auto}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,241,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14.5px;color:var(--brand)}
+.back:hover{text-decoration:underline}
+.badge-top{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;background:#e4efe2;color:#17593e;padding:5px 11px;border-radius:999px;white-space:nowrap}
+
+/* Hero strip */
+.intro{padding:28px 0 22px}
+.intro-grid{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.eyebrow{display:block;font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#1d6b4d;margin-bottom:8px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.06;letter-spacing:-.035em;margin-bottom:8px}
+.intro p{color:var(--muted);max-width:60ch;font-size:16px}
+.quick-btn{border:1.5px solid #b5c7bc;background:var(--surface);color:var(--brand);font:700 13.5px/1 system-ui;padding:10px 15px;border-radius:999px;cursor:pointer;min-height:40px;transition:.15s}
+.quick-btn:hover{background:#eaf2e7;border-color:#88a897}
+
+/* Main workspace */
+.app{display:grid;grid-template-columns:420px minmax(0,1fr);gap:22px;align-items:start;padding-bottom:44px}
+
+/* Left: Jersey Live Stage */
+.stage-card{position:sticky;top:72px;background:linear-gradient(160deg,#15453c 0%,#0b2823 70%);color:#fff;border-radius:26px;padding:22px;box-shadow:0 22px 46px rgba(13,51,45,.2);overflow:hidden}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.stage-head b{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.stage-pill{font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:#e6f4ee;padding:4px 10px;border-radius:999px}
+.jersey-wrap{position:relative;display:grid;place-items:center;padding:8px 0 6px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.12),transparent 68%);border-radius:20px}
+.jersey-wrap svg{width:min(285px,82%);height:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.38));transition:transform .25s ease}
+.jersey-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.jersey-meta span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.11);color:#e2f2eb}
+.jersey-meta span.gk{background:var(--accent);color:var(--brand)}
+
+.controls{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.13);display:grid;gap:14px}
+.ctrl-label{display:block;font-size:11.5px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#b8d7cb;margin-bottom:7px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:36px;height:36px;border-radius:999px;border:2.5px solid rgba(255,255,255,.28);cursor:pointer;position:relative;padding:0;overflow:hidden;transition:transform .15s,border-color .15s}
+.swatch:hover{transform:scale(1.08)}
+.swatch[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,255,82,.32);transform:scale(1.08)}
+.swatch i{position:absolute;inset:0;display:block}
+.swatch i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:42%;background:var(--s2)}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(255,255,255,.09);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;color:#d6ebe2;font:650 12.5px/1.1 system-ui;padding:8px 6px;border-radius:9px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--brand);font-weight:750}
+
+/* Right: Builder panels */
+.stack{display:grid;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head h2{font-size:19px;letter-spacing:-.025em}
+.panel-head small{font-size:13px;color:var(--muted);font-weight:600}
+
+.team-fields{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input[type="text"],select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fbfcf9;border:1.5px solid #c8d6cd;border-radius:11px;padding:10px 12px;min-height:42px;min-width:0}
+input[type="text"]:focus,select:focus{border-color:#1c7552;background:#fff;outline:none}
+
+/* Roster table */
+.roster-head{display:grid;grid-template-columns:minmax(0,1.7fr) 74px 86px 70px 38px;gap:8px;padding:0 10px 8px;font-size:11.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.roster{display:grid;gap:8px}
+.player{display:grid;grid-template-columns:minmax(0,1.7fr) 74px 86px 70px 38px;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;border:1.5px solid #e1e9e2;background:#fafcf8;transition:border-color .15s,background .15s}
+.player.active{border-color:#1b7350;background:#eef7ec}
+.player.dup{border-color:#d44638;background:var(--err-bg)}
+.player input,.player select{padding:8px 9px;min-height:38px;font-size:14.5px;border-radius:9px;background:#fff}
+.player .num-in{text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
+.gk-btn{height:38px;border-radius:9px;border:1.5px solid #c8d6cd;background:#fff;color:var(--muted);font:700 12px/1 system-ui;cursor:pointer;padding:0 6px}
+.gk-btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--accent)}
+.del-btn{width:38px;height:38px;border-radius:9px;border:0;background:#f3eae8;color:#8e2a1e;font:700 19px/1 system-ui;cursor:pointer;display:grid;place-items:center}
+.del-btn:hover{background:#f8d7d3}
+
+.roster-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--brand);color:#fff;font:700 14.5px/1 system-ui;padding:12px 18px;min-height:44px;cursor:pointer;text-decoration:none;transition:.15s}
+.btn:hover{background:var(--brand2);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.accent{background:var(--accent);color:var(--brand)}
+.btn.accent:hover{background:var(--accent-h)}
+.btn.soft{background:#eaf2e7;color:var(--brand)}
+.btn.soft:hover{background:#dcead8;transform:none}
+
+.alert{margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--err-bg);color:var(--err);font-size:14px;font-weight:650;display:none}
+.alert.show{display:block}
+
+/* Size tally chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:#edf4ea;border:1px solid #cdddc8;color:var(--brand);border-radius:10px;padding:6px 11px;font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums}
+.chip.total{background:var(--brand);border-color:var(--brand);color:var(--accent)}
+
+/* WhatsApp live bubble */
+.wa-card{background:#e7f3e4;border:1px solid #c4dcc0;border-radius:18px;padding:16px}
+.wa-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:#185e42}
+.wa-bubble{background:#ffffff;border-radius:14px 14px 4px 14px;padding:14px 16px;font-size:14px;line-height:1.5;white-space:pre-line;color:#13312b;box-shadow:0 3px 10px rgba(13,51,45,.07);max-height:240px;overflow:auto}
+.wa-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.status-msg{font-size:13.5px;font-weight:700;color:var(--ok)}
+.hint{margin-top:10px;font-size:12.5px;color:var(--muted)}
+
+/* Commercial CTA banner */
+.offer-banner{background:var(--brand);color:#fff;border-radius:24px;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:44px}
+.offer-banner b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.offer-banner h2{font-size:clamp(20px,2.5vw,26px);margin-bottom:6px}
+.offer-banner p{color:#d3e8df;font-size:14.5px;max-width:58ch}
+
+@media(max-width:960px){
+  .app{grid-template-columns:1fr}
+  .stage-card{position:static}
+  .jersey-wrap svg{width:min(240px,72%)}
+}
+@media(max-width:600px){
+  .team-fields{grid-template-columns:1fr}
+  .roster-head{display:none}
+  .player{grid-template-columns:minmax(0,1fr) 62px 72px;gap:8px;padding:10px}
+  .player .gk-btn{grid-column:1 / 3}
+  .player .del-btn{grid-column:3 / 4;width:100%}
+  .intro-grid{align-items:flex-start}
+  .panel{padding:16px}
+  .offer-banner{padding:20px}
+  .offer-banner .btn,.wa-actions .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="w">
+    <a class="back" href="index.html">← Volver al portafolio</a>
+    <span class="badge-top">Demo interactiva · Deportes</span>
+  </div>
+</div>
+
+<main class="w">
+  <section class="intro">
+    <div class="intro-grid">
+      <div>
+        <span class="eyebrow">Así piden sus clientes sin enredos en WhatsApp</span>
+        <h1>Configurador de uniformes por equipo</h1>
+        <p>Elija colores, toque cualquier jugador para ver su camiseta en vivo y compruebe cómo detecta dorsales repetidos y agrupa tallas automáticamente.</p>
+      </div>
+      <button type="button" class="quick-btn" id="sample7">Cargar ejemplo de 7 jugadores</button>
+    </div>
+  </section>
+
+  <div class="app">
+    <!-- Live Visual Jersey Preview -->
+    <aside class="stage-card" aria-label="Vista previa de camiseta">
+      <div class="stage-head">
+        <b>Vista previa en vivo</b>
+        <span class="stage-pill" id="stage-team">Deportivo Sur</span>
+      </div>
+
+      <div class="jersey-wrap">
+        <svg id="jersey" viewBox="0 0 280 290" role="img" aria-label="Camiseta deportiva con nombre y dorsal">
+          <defs>
+            <clipPath id="bodyClip">
+              <path d="M98 20 Q140 42 182 20 L226 36 L268 102 L222 128 L206 104 L206 270 Q140 278 74 270 L74 104 L58 128 L12 102 L54 36 Z"/>
+            </clipPath>
+            <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".14"/>
+              <stop offset="50%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity=".22"/>
+            </linearGradient>
+          </defs>
+          <!-- Jersey Base -->
+          <path id="j-base" d="M98 20 Q140 42 182 20 L226 36 L268 102 L222 128 L206 104 L206 270 Q140 278 74 270 L74 104 L58 128 L12 102 L54 36 Z" fill="#0f5c43"/>
+          <!-- Patterns clipped to shirt -->
+          <g clip-path="url(#bodyClip)">
+            <g id="pat-stripes" opacity="0">
+              <rect x="92" y="15" width="22" height="265" id="st1" fill="#d4ff52" opacity=".24"/>
+              <rect x="130" y="15" width="22" height="265" id="st2" fill="#d4ff52" opacity=".24"/>
+              <rect x="168" y="15" width="22" height="265" id="st3" fill="#d4ff52" opacity=".24"/>
+            </g>
+            <polygon id="pat-sash" points="215,10 250,10 95,280 55,280" fill="#d4ff52" opacity="0"/>
+            <!-- Side panels -->
+            <path id="j-side-l" d="M74 104 L88 104 L88 272 L74 270 Z" fill="#d4ff52" opacity=".88"/>
+            <path id="j-side-r" d="M192 104 L206 104 L206 270 L192 272 Z" fill="#d4ff52" opacity=".88"/>
+            <!-- Sleeve cuffs -->
+            <path id="j-cuff-l" d="M18 92 L62 117 L55 129 L11 104 Z" fill="#d4ff52"/>
+            <path id="j-cuff-r" d="M262 92 L218 117 L225 129 L269 104 Z" fill="#d4ff52"/>
+            <!-- Fabric sheen -->
+            <rect x="0" y="0" width="280" height="290" fill="url(#shade)"/>
+          </g>
+          <!-- Collar -->
+          <path id="j-collar" d="M98 20 Q140 50 182 20" fill="none" stroke="#d4ff52" stroke-width="8" stroke-linecap="round"/>
+          <path d="M98 20 Q140 34 182 20" fill="#071e1a" opacity=".55"/>
+          <!-- Player Name -->
+          <text id="j-name" x="140" y="96" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="900" font-size="22" letter-spacing="2" fill="#ffffff">LUNA</text>
+          <!-- Player Number -->
+          <text id="j-num" x="140" y="200" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="900" font-size="104" letter-spacing="-4" fill="#d4ff52">10</text>
+          <!-- Small bottom tag -->
+          <text id="j-kit" x="140" y="246" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.6" fill="#ffffff" opacity=".7">CONJUNTO COMPLETO</text>
+        </svg>
+      </div>
+
+      <div class="jersey-meta">
+        <span id="meta-player">Jugador: Luna</span>
+        <span id="meta-size">Talla S</span>
+        <span id="meta-role" class="gk" hidden>Arquero · Color alterno</span>
+      </div>
+
+      <div class="controls">
+        <div>
+          <span class="ctrl-label">Color del uniforme</span>
+          <div class="swatches" id="swatches" role="group" aria-label="Paleta del uniforme"></div>
+        </div>
+        <div>
+          <span class="ctrl-label">Diseño de camiseta</span>
+          <div class="seg" id="patterns" role="group" aria-label="Patrón de camiseta">
+            <button type="button" data-pat="classic" aria-pressed="true">Clásica</button>
+            <button type="button" data-pat="stripes" aria-pressed="false">Franjas</button>
+            <button type="button" data-pat="sash" aria-pressed="false">Diagonal</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Team + Roster + WhatsApp Output -->
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. Datos del equipo</h2>
+          <small>Se incluyen en el mensaje final</small>
+        </div>
+        <div class="team-fields">
+          <div class="field">
+            <label for="team">Nombre del equipo</label>
+            <input type="text" id="team" value="Deportivo Sur" maxlength="50" placeholder="Ej. Atlético Envigado">
+          </div>
+          <div class="field">
+            <label for="kit">Tipo de uniforme</label>
+            <select id="kit">
+              <option value="Solo camiseta">Solo camiseta</option>
+              <option value="Conjunto (camiseta + pantaloneta)" selected>Conjunto (camiseta + pantaloneta)</option>
+              <option value="Uniforme completo (+ medias)">Uniforme completo (+ medias)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. Planilla de jugadores</h2>
+          <small>Toque una fila para ver esa camiseta</small>
+        </div>
+
+        <div class="roster-head" aria-hidden="true">
+          <span>Nombre espalda</span>
+          <span style="text-align:center">Dorsal</span>
+          <span>Talla</span>
+          <span style="text-align:center">Rol</span>
+          <span></span>
+        </div>
+
+        <div class="roster" id="roster"></div>
+
+        <div class="alert" id="alert" role="alert"></div>
+
+        <div class="roster-actions">
+          <button type="button" class="btn soft" id="add-player">+ Agregar jugador</button>
+          <small id="roster-count" style="color:var(--muted);font-weight:700"></small>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>3. Resumen listo para WhatsApp</h2>
+          <small>Agrupado por talla automáticamente</small>
+        </div>
+
+        <div class="chips" id="chips" aria-live="polite"></div>
+
+        <div class="wa-card">
+          <div class="wa-bar">
+            <span>Mensaje generado para su tienda</span>
+            <span id="wa-state">Listo</span>
+          </div>
+          <div class="wa-bubble" id="wa-out" aria-live="polite"></div>
+          <div class="wa-actions">
+            <button type="button" class="btn accent" id="copy-btn">Copiar pedido para WhatsApp</button>
+            <span class="status-msg" id="copy-status" role="status"></span>
+          </div>
+        </div>
+        <p class="hint">Demo con datos ficticios: no guarda ni envía información a servidores externos. El proveedor confirma precio final, disponibilidad y fecha de entrega.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="offer-banner">
+    <div>
+      <b>¿Vende uniformes o ropa deportiva?</b>
+      <h2>Personalizo este configurador con su marca y guía de tallas</h2>
+      <p>Entrega rápida en piloto de $750.000 COP (adaptado a sus prendas, colores, logo y WhatsApp), con opción de plan mensual desde $70.000/mes.</p>
+    </div>
+    <a class="btn accent" target="_blank" rel="noopener noreferrer" href="https://wa.me/573015302175?text=Hola%20Juan%20Pablo%2C%20prob%C3%A9%20el%20configurador%20de%20uniformes%20y%20quiero%20cotizarlo%20para%20mi%20marca.">Cotizar para mi marca ↗</a>
+  </section>
+</main>
+
 <script>
-const el=id=>document.getElementById(id);
-function addRow(name='',num='',size='M'){
-const row=document.createElement('div');row.className='row';
-row.innerHTML='<input aria-label="Nombre" maxlength="28"><input aria-label="Dorsal" inputmode="numeric" maxlength="2"><select aria-label="Talla">'+['XS','S','M','L','XL','XXL'].map(t=>'<option>'+t+'</option>').join('')+'</select><button aria-label="Quitar jugador">×</button>';
-const [a,b,c,d]=row.children;a.value=name;b.value=num;c.value=size;d.onclick=()=>{row.remove();update()};el('rows').append(row);update()}
-function update(){
-let numbers=new Set(),counts={},lines=[],error='';
-for(let row of el('rows').children){
-let [a,b,c]=Array.from(row.children,x=>x.value.trim());
-if(!a||!/^\d{1,2}$/.test(b))error='Completa los nombres y dorsales del 0 al 99.';
-else if(numbers.has(+b))error='Revisa el dorsal repetido '+b+'.';
-numbers.add(+b);counts[c]=(counts[c]||0)+1;lines.push(a+' #'+b+' · '+c)}
-if(!lines.length||!el('team').value.trim())error='Ingresa el equipo y al menos un jugador.';
-const total=lines.length+' prendas o conjuntos · '+Object.entries(counts).map(([s,n])=>s+' × '+n).join(' / ');
-el('total').textContent=total;el('msg').textContent=error;el('status').textContent='';el('copy').disabled=!!error;
-el('out').value=error?'':['Hola, quisiera cotizar para '+el('team').value.trim(),el('kit').value,total,...lines,'¿Me confirman precio y fecha de entrega?'].join('\n')}
-el('add').onclick=()=>addRow();document.oninput=update;
-el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('out').value);el('status').textContent='Copiado'}catch{el('out').select();el('status').textContent='Copia el texto seleccionado'}};
-addRow('Luna','10','S');addRow('Ríos','7','M');addRow('Cano','9','M');
-</script></body></html>
+const THEMES = [
+  { id: "verde", label: "Verde / Lima", base: "#0f5c43", accent: "#d4ff52", text: "#ffffff", num: "#d4ff52" },
+  { id: "azul", label: "Azul Marino / Dorado", base: "#163059", accent: "#f6c945", text: "#ffffff", num: "#f6c945" },
+  { id: "rojo", label: "Rojo / Blanco", base: "#b42228", accent: "#ffffff", text: "#ffffff", num: "#ffffff" },
+  { id: "negro", label: "Negro / Neón", base: "#191d1c", accent: "#9eff4d", text: "#ffffff", num: "#9eff4d" },
+  { id: "blanco", label: "Blanco / Esmeralda", base: "#eef2ee", accent: "#0f5c43", text: "#102a26", num: "#0f5c43" }
+];
+const GK_THEME = { base: "#eb6b1c", accent: "#122420", text: "#ffffff", num: "#ffffff" };
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+
+let theme = THEMES[0];
+let pattern = "classic";
+let activeId = 1;
+let nextId = 4;
+let players = [
+  { id: 1, name: "Luna", num: "10", size: "S", gk: false },
+  { id: 2, name: "Ríos", num: "7", size: "M", gk: false },
+  { id: 3, name: "Cano", num: "1", size: "L", gk: true }
+];
+
+const $ = id => document.getElementById(id);
+
+function renderSwatches() {
+  $("swatches").innerHTML = THEMES.map(t =>
+    `<button type="button" class="swatch" data-id="${t.id}" title="${t.label}" aria-label="${t.label}" aria-pressed="${t.id === theme.id}" style="--s2:${t.accent}"><i style="background:${t.base}"></i></button>`
+  ).join("");
+}
+
+function updateJersey() {
+  const p = players.find(x => x.id === activeId) || players[0];
+  const teamName = $("team").value.trim() || "Mi Equipo";
+  $("stage-team").textContent = teamName;
+  const t = p && p.gk ? GK_THEME : theme;
+
+  $("j-base").setAttribute("fill", t.base);
+  $("j-side-l").setAttribute("fill", t.accent);
+  $("j-side-r").setAttribute("fill", t.accent);
+  $("j-cuff-l").setAttribute("fill", t.accent);
+  $("j-cuff-r").setAttribute("fill", t.accent);
+  $("j-collar").setAttribute("stroke", t.accent);
+  $("j-name").setAttribute("fill", t.text);
+  $("j-num").setAttribute("fill", t.num);
+  $("j-kit").setAttribute("fill", t.text);
+  $("st1").setAttribute("fill", t.accent);
+  $("st2").setAttribute("fill", t.accent);
+  $("st3").setAttribute("fill", t.accent);
+  $("pat-sash").setAttribute("fill", t.accent);
+
+  $("pat-stripes").setAttribute("opacity", pattern === "stripes" ? "1" : "0");
+  $("pat-sash").setAttribute("opacity", pattern === "sash" ? ".26" : "0");
+
+  const nm = (p && p.name.trim() ? p.name.trim() : "JUGADOR").toUpperCase().slice(0, 14);
+  const num = p && /^\d{1,2}$/.test(p.num.trim()) ? p.num.trim() : "00";
+  $("j-name").textContent = nm;
+  $("j-name").setAttribute("font-size", nm.length > 10 ? "17" : "22");
+  $("j-num").textContent = num;
+  $("j-kit").textContent = $("kit").value.split("(")[0].trim().toUpperCase();
+
+  $("meta-player").textContent = "Jugador: " + (p && p.name.trim() ? p.name.trim() : "Sin nombre");
+  $("meta-size").textContent = "Talla " + (p ? p.size : "M");
+  $("meta-role").hidden = !(p && p.gk);
+}
+
+function validateAndSummarize() {
+  const counts = {};
+  const numFreq = {};
+  for (const p of players) {
+    const n = p.num.trim();
+    if (/^\d{1,2}$/.test(n)) {
+      const k = String(Number(n));
+      numFreq[k] = (numFreq[k] || 0) + 1;
+    }
+    counts[p.size] = (counts[p.size] || 0) + 1;
+  }
+
+  const dups = Object.keys(numFreq).filter(k => numFreq[k] > 1);
+  let error = "";
+  if (!$("team").value.trim()) error = "Escribe el nombre del equipo para generar el pedido.";
+  else if (!players.length) error = "Agrega al menos un jugador a la planilla.";
+  else if (players.some(p => !p.name.trim() || !/^\d{1,2}$/.test(p.num.trim())))
+    error = "Completa nombre y dorsal (0 a 99) en todas las filas.";
+  else if (dups.length)
+    error = "Dorsal repetido: #" + dups.join(", #") + ". Corrige el número para evitar errores en estampado.";
+
+  // Highlight duplicate rows without recreating inputs
+  document.querySelectorAll(".player").forEach(row => {
+    const pid = Number(row.dataset.id);
+    const p = players.find(x => x.id === pid);
+    const isDup = p && /^\d{1,2}$/.test(p.num.trim()) && numFreq[String(Number(p.num.trim()))] > 1;
+    row.classList.toggle("dup", !!isDup);
+    row.classList.toggle("active", pid === activeId);
+  });
+
+  const alertEl = $("alert");
+  alertEl.textContent = error;
+  alertEl.classList.toggle("show", !!error);
+
+  const gkCount = players.filter(p => p.gk).length;
+  $("roster-count").textContent = players.length + (players.length === 1 ? " jugador" : " jugadores") + (gkCount ? ` (${gkCount} arquero${gkCount > 1 ? "s" : ""})` : "");
+
+  const sizeOrder = SIZES.filter(s => counts[s]);
+  $("chips").innerHTML =
+    `<span class="chip total">Total: ${players.length}</span>` +
+    sizeOrder.map(s => `<span class="chip">Talla ${s} × ${counts[s]}</span>`).join("") +
+    (gkCount ? `<span class="chip">Arquero × ${gkCount}</span>` : "");
+
+  $("copy-btn").disabled = !!error;
+  $("wa-state").textContent = error ? "Revisar" : "Listo para copiar";
+  $("copy-status").textContent = "";
+
+  if (error) {
+    $("wa-out").textContent = "Corrige el aviso en la planilla para generar el mensaje final.";
+  } else {
+    const patLabel = { classic: "Clásica", stripes: "Franjas", sash: "Diagonal" }[pattern];
+    const tallaResumen = sizeOrder.map(s => `${s} × ${counts[s]}`).join(" · ");
+    const lines = players.map(p => `• #${p.num.trim()} ${p.name.trim()} — Talla ${p.size}${p.gk ? " (Arquero)" : ""}`);
+    $("wa-out").textContent = [
+      `Hola, quisiera cotizar uniformes para *${$("team").value.trim()}*`,
+      `Prenda: ${$("kit").value}`,
+      `Color: ${theme.label} · Diseño: ${patLabel}`,
+      `Resumen (${players.length} en total): ${tallaResumen}`,
+      "",
+      ...lines,
+      "",
+      "¿Me confirman valor por unidad y tiempo de entrega?"
+    ].join("\n");
+  }
+  updateJersey();
+}
+
+function renderRoster() {
+  $("roster").innerHTML = players.map(p => `
+    <div class="player ${p.id === activeId ? "active" : ""}" data-id="${p.id}">
+      <input type="text" class="name-in" aria-label="Nombre del jugador" maxlength="20" placeholder="Nombre" value="${p.name.replace(/"/g, "&quot;")}">
+      <input type="text" class="num-in" aria-label="Dorsal" inputmode="numeric" maxlength="2" placeholder="10" value="${p.num.replace(/"/g, "&quot;")}">
+      <select class="size-in" aria-label="Talla">
+        ${SIZES.map(s => `<option value="${s}" ${s === p.size ? "selected" : ""}>${s}</option>`).join("")}
+      </select>
+      <button type="button" class="gk-btn" aria-pressed="${p.gk}" title="Marcar como arquero">${p.gk ? "Arquero" : "Campo"}</button>
+      <button type="button" class="del-btn" aria-label="Quitar jugador">×</button>
+    </div>
+  `).join("");
+  validateAndSummarize();
+}
+
+$("roster").addEventListener("focusin", e => {
+  const row = e.target.closest(".player");
+  if (!row) return;
+  activeId = Number(row.dataset.id);
+  validateAndSummarize();
+});
+
+$("roster").addEventListener("input", e => {
+  const row = e.target.closest(".player");
+  if (!row) return;
+  const p = players.find(x => x.id === Number(row.dataset.id));
+  if (!p) return;
+  activeId = p.id;
+  if (e.target.classList.contains("name-in")) p.name = e.target.value;
+  if (e.target.classList.contains("num-in")) {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 2);
+    p.num = e.target.value;
+  }
+  validateAndSummarize();
+});
+
+$("roster").addEventListener("change", e => {
+  const row = e.target.closest(".player");
+  if (!row) return;
+  const p = players.find(x => x.id === Number(row.dataset.id));
+  if (!p) return;
+  activeId = p.id;
+  if (e.target.classList.contains("size-in")) p.size = e.target.value;
+  validateAndSummarize();
+});
+
+$("roster").addEventListener("click", e => {
+  const row = e.target.closest(".player");
+  if (!row) return;
+  const pid = Number(row.dataset.id);
+  const p = players.find(x => x.id === pid);
+  if (!p) return;
+  if (e.target.classList.contains("del-btn")) {
+    players = players.filter(x => x.id !== pid);
+    if (activeId === pid && players.length) activeId = players[0].id;
+    renderRoster();
+    return;
+  }
+  if (e.target.classList.contains("gk-btn")) {
+    p.gk = !p.gk;
+    activeId = pid;
+    renderRoster();
+    return;
+  }
+  activeId = pid;
+  validateAndSummarize();
+});
+
+$("add-player").addEventListener("click", () => {
+  const used = new Set(players.map(p => Number(p.num)));
+  let candidate = 2;
+  while (used.has(candidate) && candidate < 99) candidate++;
+  const np = { id: nextId++, name: "", num: String(candidate), size: "M", gk: false };
+  players.push(np);
+  activeId = np.id;
+  renderRoster();
+  const lastInput = $("roster").querySelector(`.player[data-id="${np.id}"] .name-in`);
+  if (lastInput) lastInput.focus();
+});
+
+$("sample7").addEventListener("click", () => {
+  players = [
+    { id: nextId++, name: "Cano", num: "1", size: "L", gk: true },
+    { id: nextId++, name: "Mejía", num: "4", size: "M", gk: false },
+    { id: nextId++, name: "Gómez", num: "6", size: "M", gk: false },
+    { id: nextId++, name: "Ríos", num: "7", size: "S", gk: false },
+    { id: nextId++, name: "Salazar", num: "8", size: "L", gk: false },
+    { id: nextId++, name: "Vargas", num: "9", size: "XL", gk: false },
+    { id: nextId++, name: "Luna", num: "10", size: "M", gk: false }
+  ];
+  activeId = players[players.length - 1].id;
+  renderRoster();
+});
+
+$("swatches").addEventListener("click", e => {
+  const btn = e.target.closest(".swatch");
+  if (!btn) return;
+  theme = THEMES.find(t => t.id === btn.dataset.id) || THEMES[0];
+  renderSwatches();
+  validateAndSummarize();
+});
+
+$("patterns").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-pat]");
+  if (!btn) return;
+  pattern = btn.dataset.pat;
+  $("patterns").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  validateAndSummarize();
+});
+
+$("team").addEventListener("input", validateAndSummarize);
+$("kit").addEventListener("change", validateAndSummarize);
+
+$("copy-btn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("wa-out").textContent);
+    $("copy-status").textContent = "¡Pedido copiado! Listo para pegar en WhatsApp ✓";
+  } catch {
+    $("copy-status").textContent = "Selecciona y copia el mensaje de arriba.";
+  }
+});
+
+renderSwatches();
+renderRoster();
+</script>
+</body>
+</html>
